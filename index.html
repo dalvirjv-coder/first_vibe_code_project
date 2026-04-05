@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pact — Make it. Keep it.</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0e0e0e;--paper:#f5f2eb;--accent:#c8f03a;--red:#ff4d2e;
+  --green:#1a9e5c;--green-bg:#eaf7f0;--red-bg:#fff0ee;
+  --muted:#8a8680;--border:#d8d4cc;--card:#ffffff;--surface:#f0ede6;
+  --blue:#3b5bdb;--blue-bg:#eef2ff;
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--paper);color:var(--ink);min-height:100vh}
+
+/* ═══ NAV ═══ */
+.app-nav{
+  position:sticky;top:0;z-index:100;
+  background:rgba(245,242,235,.92);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  padding:0 20px;height:52px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.nav-logo{display:flex;align-items:center;gap:8px;cursor:pointer}
+.logo-mark{width:28px;height:28px;background:var(--ink);border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-name{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;letter-spacing:-.02em}
+.nav-tabs{display:flex;gap:2px;background:var(--surface);border-radius:8px;padding:3px}
+.nav-tab{padding:5px 12px;border-radius:6px;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;transition:all .2s;border:none;background:none;font-family:'DM Sans',sans-serif;white-space:nowrap}
+.nav-tab.active{background:var(--card);color:var(--ink);font-weight:600}
+.nav-tab:hover:not(.active){color:var(--ink)}
+
+/* ═══ PAGE SYSTEM ═══ */
+.page{display:none;animation:fadeUp .3s ease}
+.page.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ═══ SHARED ═══ */
+.container{max-width:560px;margin:0 auto;padding:28px 20px 60px}
+.wide-container{max-width:860px;margin:0 auto;padding:28px 20px 60px}
+
+.step-lbl{font-family:'Syne',sans-serif;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+h1{font-family:'Syne',sans-serif;font-size:clamp(24px,4vw,32px);font-weight:800;line-height:1.1;margin-bottom:9px}
+h1 em{font-style:normal;color:var(--red)}
+h1 em.g{color:var(--green)}
+.sub{font-size:14px;color:var(--muted);line-height:1.6;margin-bottom:24px}
+
+label{display:block;font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;margin-top:14px}
+label:first-of-type{margin-top:0}
+input[type=text],input[type=email],input[type=date],textarea,select{
+  width:100%;background:var(--card);border:1.5px solid var(--border);border-radius:10px;
+  padding:11px 13px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--ink);
+  outline:none;transition:border-color .2s
+}
+input:focus,textarea:focus,select:focus{border-color:var(--ink)}
+textarea{resize:none;min-height:84px;line-height:1.5}
+
+.card{background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:18px;margin-bottom:14px}
+.card-title{font-family:'Syne',sans-serif;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+
+.btn{width:100%;border:none;border-radius:12px;padding:14px;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:transform .15s,opacity .2s;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:20px}
+.btn:hover{transform:translateY(-1px)}.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--ink);color:var(--paper)}
+.btn-primary:hover{background:#1e1e1e}
+.btn-danger{background:var(--red);color:white}
+.btn-success{background:var(--green);color:white}
+.btn-ghost{background:none;border:1.5px solid var(--border);color:var(--ink);margin-top:10px}
+.btn-ghost:hover{border-color:var(--ink)}
+.back-link{background:none;border:none;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--muted);cursor:pointer;display:block;width:100%;text-align:center;margin-top:10px;transition:color .2s}
+.back-link:hover{color:var(--ink)}
+
+.arr{font-size:15px;transition:transform .2s}
+.btn:hover .arr{transform:translateX(3px)}
+
+/* ═══ PROGRESS BAR ═══ */
+.prog{display:flex;gap:5px;margin-bottom:28px}
+.prog-seg{height:3px;flex:1;background:var(--border);border-radius:2px;transition:background .4s}
+.prog-seg.done{background:var(--ink)}.prog-seg.active{background:var(--red)}
+
+/* ═══ ONBOARDING SCREENS ═══ */
+.ob-screen{display:none;animation:fadeUp .3s ease}.ob-screen.active{display:block}
+
+/* Milestone rows */
+.ms-list{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.ms-row{display:flex;gap:8px;align-items:flex-start}
+.ms-num{width:25px;height:25px;border-radius:50%;background:var(--ink);color:var(--paper);font-family:'Syne',sans-serif;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:9px}
+.ms-inputs{flex:1;display:flex;flex-direction:column;gap:5px}
+.ms-inputs input{margin:0}
+.add-ms{background:none;border:1.5px dashed var(--border);border-radius:10px;padding:9px;width:100%;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--muted);cursor:pointer;transition:all .2s}
+.add-ms:hover{border-color:var(--ink);color:var(--ink)}
+
+/* Platform grid */
+.platform-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.platform-card{background:var(--card);border:1.5px solid var(--border);border-radius:10px;padding:11px 13px;cursor:pointer;transition:all .2s;user-select:none}
+.platform-card.on{border-color:var(--ink);background:var(--surface)}
+.pname{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;margin-bottom:2px}
+.pdesc{font-size:11px;color:var(--muted);line-height:1.4}
+.pcheck{width:15px;height:15px;border-radius:50%;border:1.5px solid var(--border);float:right;margin-top:2px;transition:all .2s}
+.platform-card.on .pcheck{background:var(--ink);border-color:var(--ink);box-shadow:inset 0 0 0 3px var(--card)}
+
+/* Shame box */
+.shame-box{background:var(--ink);color:var(--paper);border-radius:12px;padding:14px;font-size:13px;line-height:1.6;margin-top:10px;font-family:'Syne',sans-serif;min-height:64px}
+.shame-ph{color:rgba(255,255,255,.3)}
+
+/* Witness cards */
+.wit-card{background:var(--card);border:1.5px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px}
+.wit-head{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;display:flex;align-items:center;gap:7px;margin-bottom:10px}
+.wit-dot{width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--paper);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.wit-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wit-grid label{margin:0 0 4px}.wit-grid input{font-size:13px;padding:9px 11px}
+
+/* Review */
+.rv-row{display:flex;justify-content:space-between;align-items:flex-start;font-size:13px;padding:6px 0;border-bottom:.5px solid var(--border)}
+.rv-row:last-child{border:none}.rv-row .k{color:var(--muted);flex-shrink:0;margin-right:10px}.rv-row .v{font-weight:500;text-align:right;max-width:65%;line-height:1.4}
+.pill-wrap{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.pill{display:inline-flex;align-items:center;gap:5px;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:3px 9px;font-size:12px}
+.pill-dot{width:5px;height:5px;border-radius:50%;background:var(--ink)}
+
+/* Success */
+.success-center{text-align:center;padding:20px 0 12px}
+.tick-circle{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto 20px;animation:popIn .5s cubic-bezier(.34,1.56,.64,1)}
+.tick-circle.green-bg{background:var(--accent)}
+.tick-circle.approved{background:var(--green-bg)}
+.tick-circle.rejected{background:var(--red-bg)}
+@keyframes popIn{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+
+.commit-card{background:var(--ink);color:var(--paper);border-radius:16px;padding:20px;margin:20px 0}
+.cc-lbl{font-family:'Syne',sans-serif;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.3);margin-bottom:5px}
+.cc-goal{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--accent);margin-bottom:12px;line-height:1.2}
+.cc-row{display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-top:.5px solid rgba(255,255,255,.1);color:rgba(255,255,255,.45)}
+.cc-row span:last-child{color:var(--paper);font-weight:500}
+.ms-pills-f{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.ms-pill-f{font-size:11px;padding:3px 9px;border-radius:20px;background:rgba(255,255,255,.1);color:rgba(255,255,255,.8);font-family:'Syne',sans-serif;font-weight:600}
+
+/* ═══ DASHBOARD ═══ */
+.dash-hero{background:var(--ink);color:var(--paper);border-radius:16px;padding:22px;margin-bottom:16px;position:relative;overflow:hidden}
+.dash-hero::before{content:'';position:absolute;top:-40px;right:-40px;width:160px;height:160px;border-radius:50%;background:rgba(200,240,58,.07);pointer-events:none}
+.dash-hero::after{content:'';position:absolute;bottom:-60px;right:20px;width:200px;height:200px;border-radius:50%;background:rgba(200,240,58,.04);pointer-events:none}
+.dh-label{font-family:'Syne',sans-serif;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.3);margin-bottom:5px}
+.dh-goal{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--paper);line-height:1.2;margin-bottom:14px}
+.dh-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.dh-stat{background:rgba(255,255,255,.07);border-radius:10px;padding:11px 12px}
+.dh-stat-val{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--accent);line-height:1}
+.dh-stat-lbl{font-size:11px;color:rgba(255,255,255,.45);margin-top:3px}
+
+/* Milestone tracker */
+.ms-tracker{display:flex;flex-direction:column;gap:0}
+.tl-item{display:flex;gap:12px;align-items:stretch}
+.tl-left{display:flex;flex-direction:column;align-items:center;width:26px;flex-shrink:0}
+.tl-dot{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:10px;font-weight:700;flex-shrink:0;z-index:1}
+.tl-dot.done{background:var(--green);color:white}
+.tl-dot.active{background:var(--ink);color:var(--accent)}
+.tl-dot.pending{background:var(--surface);color:var(--muted);border:1.5px solid var(--border)}
+.tl-line{width:2px;background:var(--border);flex:1;margin:3px 0;min-height:16px}
+.tl-content{flex:1;padding-bottom:18px}
+.tl-title{font-size:14px;font-weight:500;margin-bottom:2px}
+.tl-date{font-size:12px;color:var(--muted)}
+.tl-status-pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;margin-top:5px}
+.tsp-done{background:var(--green-bg);color:var(--green)}
+.tsp-active{background:#FFF8E1;color:#B8860B;border:1px solid #F0D060}
+.tsp-pending{background:var(--surface);color:var(--muted)}
+
+/* Witness vote cards */
+.vote-card{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:.5px solid var(--border)}
+.vote-card:last-child{border:none}
+.vote-left{display:flex;align-items:center;gap:10px}
+.vote-avatar{width:32px;height:32px;border-radius:50%;background:var(--surface);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:var(--muted);flex-shrink:0}
+.vote-name{font-size:13px;font-weight:500}
+.vote-rel{font-size:11px;color:var(--muted)}
+.vote-badge{font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px}
+.vb-approved{background:var(--green-bg);color:var(--green)}
+.vb-pending{background:var(--surface);color:var(--muted)}
+.vb-rejected{background:var(--red-bg);color:var(--red)}
+
+/* Claim milestone modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(14,14,14,.5);z-index:200;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex}
+.modal-box{background:var(--card);border-radius:16px;padding:24px;max-width:440px;width:100%;animation:fadeUp .25s ease}
+.modal-box h2{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;margin-bottom:6px}
+.modal-sub{font-size:14px;color:var(--muted);line-height:1.5;margin-bottom:18px}
+.modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.modal-cancel{background:var(--surface);border:none;border-radius:10px;padding:12px;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer;color:var(--muted)}
+.modal-confirm{background:var(--ink);border:none;border-radius:10px;padding:12px;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer;color:white}
+.modal-confirm.danger{background:var(--red)}
+
+/* ═══ PUBLIC PAGE ═══ */
+.public-hero{background:var(--ink);padding:36px 20px 32px;text-align:center;position:relative;overflow:hidden}
+.public-hero::before{content:'PACT';font-family:'Syne',sans-serif;font-size:180px;font-weight:800;color:rgba(255,255,255,.03);position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);white-space:nowrap;pointer-events:none}
+.ph-eyebrow{font-family:'Syne',sans-serif;font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.35);margin-bottom:8px}
+.ph-name{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--paper);margin-bottom:4px}
+.ph-goal{font-size:15px;color:rgba(255,255,255,.55);max-width:380px;margin:0 auto 20px;line-height:1.5}
+.ph-stats{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.ph-stat{background:rgba(255,255,255,.07);border-radius:10px;padding:10px 18px;text-align:center}
+.ph-stat-val{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--accent)}
+.ph-stat-lbl{font-size:11px;color:rgba(255,255,255,.4);margin-top:2px}
+
+.public-body{max-width:600px;margin:0 auto;padding:24px 20px 60px}
+
+/* Progress ring */
+.ring-wrap{display:flex;flex-direction:column;align-items:center;margin-bottom:20px}
+.ring-svg{transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:var(--border);stroke-width:8}
+.ring-fill{fill:none;stroke:var(--accent);stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset .8s ease}
+.ring-label{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;text-anchor:middle;dominant-baseline:central;fill:var(--ink)}
+.ring-sub{font-size:12px;text-anchor:middle;dominant-baseline:central;fill:var(--muted)}
+
+/* Activity feed */
+.activity-item{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:.5px solid var(--border)}
+.activity-item:last-child{border:none}
+.act-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.act-text{flex:1;font-size:13px;line-height:1.5}
+.act-text strong{font-weight:500}
+.act-time{font-size:11px;color:var(--muted);margin-top:2px}
+
+/* Share strip */
+.share-strip{background:var(--accent);border-radius:14px;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.ss-text{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--ink)}
+.ss-sub{font-size:12px;color:rgba(14,14,14,.6);margin-top:2px}
+.ss-btn{background:var(--ink);color:var(--paper);border:none;border-radius:8px;padding:9px 16px;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;transition:opacity .2s}
+.ss-btn:hover{opacity:.85}
+
+/* ═══ EMAIL VIEW ═══ */
+.email-shell{max-width:560px;margin:0 auto;padding:20px}
+.email-chrome{background:var(--surface);border-radius:12px;overflow:hidden;border:1px solid var(--border)}
+.email-topbar{background:var(--card);border-bottom:1px solid var(--border);padding:12px 16px}
+.email-field{font-size:12px;color:var(--muted);padding:3px 0;display:flex;gap:8px}
+.email-field span:first-child{min-width:32px;color:var(--border)}
+.email-field span:last-child{color:var(--ink);font-weight:500}
+.email-body{background:var(--card);padding:0}
+.eb-header{background:var(--ink);padding:28px 28px 24px;text-align:center}
+.eb-logo{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:16px}
+.eb-logo-mark{width:32px;height:32px;background:rgba(255,255,255,.1);border-radius:8px;display:flex;align-items:center;justify-content:center}
+.eb-logo-name{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--paper)}
+.eb-subject{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--paper);line-height:1.2;margin-bottom:6px}
+.eb-sub{font-size:13px;color:rgba(255,255,255,.5);line-height:1.5}
+.eb-content{padding:24px 28px}
+.eb-section{margin-bottom:20px}
+.eb-section-title{font-family:'Syne',sans-serif;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.eb-row{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:.5px solid var(--border)}
+.eb-row:last-child{border:none}
+.eb-row .k{color:var(--muted)}.eb-row .v{font-weight:500;text-align:right;max-width:60%}
+.eb-note{background:var(--surface);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.6;color:var(--ink);font-style:italic;border-left:3px solid var(--ink);margin-bottom:16px}
+.eb-cta{display:block;background:var(--ink);color:var(--paper);text-align:center;padding:14px;border-radius:10px;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;text-decoration:none;margin-bottom:14px;cursor:pointer}
+.eb-cta.success{background:var(--green)}
+.eb-cta.danger{background:var(--red)}
+.eb-footer{padding:16px 28px;border-top:1px solid var(--border);font-size:11px;color:var(--muted);line-height:1.6;text-align:center}
+
+/* Email type tabs */
+.email-tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.et{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;border:1.5px solid var(--border);background:var(--card);color:var(--muted);transition:all .2s;font-family:'DM Sans',sans-serif}
+.et.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+/* ═══ AUTH PAGES ═══ */
+.auth-split{display:grid;grid-template-columns:1fr 1fr;min-height:calc(100vh - 52px)}
+@media(max-width:640px){.auth-split{grid-template-columns:1fr}.auth-panel-left{display:none}}
+.auth-panel-left{background:var(--ink);padding:48px 40px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.auth-panel-left::before{content:'PACT';font-family:'Syne',sans-serif;font-size:200px;font-weight:800;color:rgba(255,255,255,.04);position:absolute;bottom:-30px;left:-20px;line-height:1;pointer-events:none}
+.apl-quote{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--paper);line-height:1.3;margin-bottom:12px}
+.apl-author{font-size:13px;color:rgba(255,255,255,.4)}
+.apl-stats{display:flex;flex-direction:column;gap:12px}
+.apl-stat{display:flex;align-items:center;gap:12px}
+.apl-stat-val{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--accent);min-width:60px}
+.apl-stat-lbl{font-size:13px;color:rgba(255,255,255,.5);line-height:1.4}
+.auth-panel-right{padding:48px 40px;display:flex;align-items:center;justify-content:center}
+@media(max-width:500px){.auth-panel-right{padding:32px 20px}}
+.auth-form{width:100%;max-width:360px}
+.auth-tabs{display:flex;gap:0;background:var(--surface);border-radius:10px;padding:3px;margin-bottom:28px}
+.auth-tab{flex:1;padding:8px;border-radius:8px;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;text-align:center;cursor:pointer;border:none;background:none;color:var(--muted);transition:all .2s}
+.auth-tab.active{background:var(--card);color:var(--ink)}
+.auth-screen{display:none}.auth-screen.active{display:block}
+.divider{display:flex;align-items:center;gap:12px;margin:18px 0;font-size:12px;color:var(--muted)}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.social-btn{width:100%;background:var(--card);border:1.5px solid var(--border);border-radius:10px;padding:11px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:border-color .2s;margin-bottom:8px}
+.social-btn:hover{border-color:var(--ink)}
+.auth-footer{font-size:12px;color:var(--muted);text-align:center;margin-top:18px;line-height:1.6}
+.auth-footer a{color:var(--ink);text-decoration:underline;cursor:pointer}
+.input-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.input-row label{margin-top:0}
+.strength-bar{height:3px;border-radius:2px;margin-top:6px;transition:all .3s;background:var(--border)}
+.strength-bar.weak{background:var(--red);width:33%}
+.strength-bar.medium{background:#f0a500;width:66%}
+.strength-bar.strong{background:var(--green);width:100%}
+.terms{font-size:11px;color:var(--muted);line-height:1.6;margin-top:14px;text-align:center}
+.terms a{color:var(--ink);text-decoration:underline;cursor:pointer}
+
+/* ═══ RESPONSIVE NAV ═══ */
+@media(max-width:500px){
+  .nav-tabs{gap:1px}.nav-tab{padding:5px 8px;font-size:11px}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="app-nav">
+  <div class="nav-logo" onclick="showPage('pageOnboarding')">
+    <div class="logo-mark">
+      <svg width="15" height="15" viewBox="0 0 18 18" fill="none"><path d="M3 9.5L7 13.5L15 5" stroke="#c8f03a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <span class="logo-name">Pact</span>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('pageAuth')">Sign up</button>
+    <button class="nav-tab" onclick="showPage('pageOnboarding')">Onboarding</button>
+    <button class="nav-tab" onclick="showPage('pageDashboard')">Dashboard</button>
+    <button class="nav-tab" onclick="showPage('pagePublic')">Public page</button>
+    <button class="nav-tab" onclick="showPage('pageWitness')">Witness</button>
+    <button class="nav-tab" onclick="showPage('pageEmail')">Emails</button>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════
+     PAGE: AUTH (SIGN UP / SIGN IN)
+══════════════════════════════════════ -->
+<div class="page active" id="pageAuth">
+  <div class="auth-split">
+
+    <!-- Left panel — brand + social proof -->
+    <div class="auth-panel-left">
+      <div>
+        <div style="display:flex;align-items:center;gap:9px;margin-bottom:48px">
+          <div class="logo-mark"><svg width="15" height="15" viewBox="0 0 18 18" fill="none"><path d="M3 9.5L7 13.5L15 5" stroke="#c8f03a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <span style="font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--paper);letter-spacing:-.02em">Pact</span>
+        </div>
+        <div class="apl-quote">"The only way to keep a goal is to make it impossible to quietly give up on it."</div>
+        <div class="apl-author">— Built for people who mean it</div>
+      </div>
+      <div class="apl-stats">
+        <div class="apl-stat"><div class="apl-stat-val">84%</div><div class="apl-stat-lbl">of pacts with 3 witnesses are completed vs 23% solo</div></div>
+        <div class="apl-stat"><div class="apl-stat-val">12k</div><div class="apl-stat-lbl">pacts sealed in the last 30 days</div></div>
+        <div class="apl-stat"><div class="apl-stat-val">4.9</div><div class="apl-stat-lbl">average rating from pact owners</div></div>
+      </div>
+    </div>
+
+    <!-- Right panel — form -->
+    <div class="auth-panel-right">
+      <div class="auth-form">
+
+        <div style="margin-bottom:24px">
+          <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;margin-bottom:5px" id="authHeading">Create your account</div>
+          <div style="font-size:14px;color:var(--muted)" id="authSub">Start your first pact in under 5 minutes.</div>
+        </div>
+
+        <!-- Sign up / Sign in tabs -->
+        <div class="auth-tabs">
+          <button class="auth-tab active" id="tabSignup" onclick="switchAuth('signup')">Sign up</button>
+          <button class="auth-tab" id="tabSignin" onclick="switchAuth('signin')">Sign in</button>
+        </div>
+
+        <!-- Social auth -->
+        <button class="social-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+          Continue with Google
+        </button>
+        <button class="social-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.342-3.369-1.342-.454-1.155-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0112 6.836a9.59 9.59 0 012.504.337c1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.161 22 16.416 22 12c0-5.523-4.477-10-10-10z"/></svg>
+          Continue with GitHub
+        </button>
+
+        <div class="divider">or</div>
+
+        <!-- SIGN UP FORM -->
+        <div class="auth-screen active" id="authSignup">
+          <div class="input-row">
+            <div>
+              <label>First name</label>
+              <input type="text" placeholder="Alex" id="su-fname"/>
+            </div>
+            <div>
+              <label>Last name</label>
+              <input type="text" placeholder="Johnson" id="su-lname"/>
+            </div>
+          </div>
+          <label>Email</label>
+          <input type="email" placeholder="alex@gmail.com" id="su-email"/>
+          <label>Password</label>
+          <input type="text" placeholder="Min. 8 characters" id="su-pw" oninput="checkStrength(this.value)" style="-webkit-text-security:disc;text-security:disc"/>
+          <div class="strength-bar" id="strengthBar"></div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px;height:14px" id="strengthLabel"></div>
+          <button class="btn btn-primary" style="margin-top:18px" onclick="handleSignup()">Create account <span class="arr">→</span></button>
+          <div class="terms">By signing up you agree to our <a>Terms of Service</a> and <a>Privacy Policy</a>.</div>
+        </div>
+
+        <!-- SIGN IN FORM -->
+        <div class="auth-screen" id="authSignin">
+          <label>Email</label>
+          <input type="email" placeholder="alex@gmail.com"/>
+          <label>Password</label>
+          <input type="text" placeholder="Your password" style="-webkit-text-security:disc;text-security:disc"/>
+          <div style="text-align:right;margin-top:6px"><a style="font-size:12px;color:var(--muted);cursor:pointer;text-decoration:underline">Forgot password?</a></div>
+          <button class="btn btn-primary" style="margin-top:14px" onclick="handleSignup()">Sign in <span class="arr">→</span></button>
+        </div>
+
+        <div class="auth-footer" id="authFooterText">Already have an account? <a onclick="switchAuth('signin')">Sign in</a></div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE: ONBOARDING
+══════════════════════════════════════ -->
+<div class="page active" id="pageOnboarding">
+<div class="container">
+
+  <div class="prog" id="obProg">
+    <div class="prog-seg active" id="oseg0"></div>
+    <div class="prog-seg" id="oseg1"></div>
+    <div class="prog-seg" id="oseg2"></div>
+    <div class="prog-seg" id="oseg3"></div>
+    <div class="prog-seg" id="oseg4"></div>
+  </div>
+
+  <!-- OB0: Welcome -->
+  <div class="ob-screen active" id="ob0">
+    <div class="step-lbl">Welcome to Pact</div>
+    <h1>Your goals,<br><em>witnessed.</em></h1>
+    <p class="sub">Make a binding commitment. Appoint witnesses. Break a milestone — and everyone finds out.</p>
+    <div class="card" style="margin-bottom:6px">
+      <div style="font-family:'Syne',sans-serif;font-size:12px;font-weight:700;margin-bottom:14px">How Pact works</div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;gap:12px;align-items:flex-start">
+          <div style="width:22px;height:22px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'Syne',sans-serif;font-size:10px;font-weight:800;color:var(--ink)">1</div>
+          <div style="font-size:13px;line-height:1.5"><strong>Define your pact</strong> — a goal, milestones, and a hard deadline</div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:flex-start">
+          <div style="width:22px;height:22px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'Syne',sans-serif;font-size:10px;font-weight:800;color:var(--ink)">2</div>
+          <div style="font-size:13px;line-height:1.5"><strong>Appoint 3 witnesses</strong> who get updates and must approve each milestone</div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:flex-start">
+          <div style="width:22px;height:22px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'Syne',sans-serif;font-size:10px;font-weight:800;color:white">!</div>
+          <div style="font-size:13px;line-height:1.5">Miss a milestone → <strong>shame post goes public</strong> and all witnesses are alerted</div>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="obGo(1)">Make my Pact <span class="arr">→</span></button>
+  </div>
+
+  <!-- OB1: Goal -->
+  <div class="ob-screen" id="ob1">
+    <div class="step-lbl">Step 1 of 4 — The pact</div>
+    <h1>What are you<br><em>committing to?</em></h1>
+    <p class="sub">Be specific. Vague goals die quietly.</p>
+    <label>Goal in one line</label>
+    <input type="text" id="ob-goal" placeholder="e.g. Launch my side project and run 3x a week"/>
+    <label>Why does this matter?</label>
+    <textarea id="ob-why" placeholder="2–3 sentences you'll read when tempted to quit."></textarea>
+    <label>Deadline</label>
+    <input type="date" id="ob-deadline"/>
+    <label>Milestones <span style="font-weight:300;text-transform:none;letter-spacing:0;font-size:11px">(witnesses approve each one)</span></label>
+    <div class="ms-list" id="obMsList">
+      <div class="ms-row"><div class="ms-num">1</div><div class="ms-inputs"><input type="text" placeholder="e.g. Complete wireframes" class="ob-ms-text"/><input type="date" class="ob-ms-date"/></div></div>
+      <div class="ms-row"><div class="ms-num">2</div><div class="ms-inputs"><input type="text" placeholder="e.g. Ship prototype" class="ob-ms-text"/><input type="date" class="ob-ms-date"/></div></div>
+      <div class="ms-row"><div class="ms-num">3</div><div class="ms-inputs"><input type="text" placeholder="e.g. Get first 10 users" class="ob-ms-text"/><input type="date" class="ob-ms-date"/></div></div>
+    </div>
+    <button class="add-ms" onclick="addObMs()">+ Add milestone</button>
+    <button class="btn btn-primary" onclick="obGo(2)">Next: Set the stakes <span class="arr">→</span></button>
+    <button class="back-link" onclick="obGo(0)">← Back</button>
+  </div>
+
+  <!-- OB2: Stakes -->
+  <div class="ob-screen" id="ob2">
+    <div class="step-lbl">Step 2 of 4 — The stakes</div>
+    <h1>What happens<br>if you <em>break it?</em></h1>
+    <p class="sub">A pact without consequences is just a wish.</p>
+    <div class="card" style="margin-bottom:14px">
+      <div style="font-family:'Syne',sans-serif;font-size:12px;font-weight:700;margin-bottom:10px">When you break a milestone</div>
+      <div style="display:flex;flex-direction:column;gap:9px">
+        <div style="display:flex;gap:10px;align-items:flex-start;font-size:13px">
+          <div style="width:22px;height:22px;border-radius:6px;background:var(--red-bg);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px">📣</div>
+          <div><strong>Shame post</strong> goes live on your chosen platforms</div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:flex-start;font-size:13px">
+          <div style="width:22px;height:22px;border-radius:6px;background:var(--green-bg);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px">💬</div>
+          <div><strong>All 3 witnesses</strong> get an email + WhatsApp instantly</div>
+        </div>
+      </div>
+    </div>
+    <label>Platforms for the shame post</label>
+    <div class="platform-grid">
+      <div class="platform-card on" onclick="this.classList.toggle('on')"><div class="pcheck"></div><div class="pname">X / Twitter</div><div class="pdesc">Visible to all followers</div></div>
+      <div class="platform-card on" onclick="this.classList.toggle('on')"><div class="pcheck"></div><div class="pname">LinkedIn</div><div class="pdesc">High professional stakes</div></div>
+      <div class="platform-card" onclick="this.classList.toggle('on')"><div class="pcheck"></div><div class="pname">Instagram</div><div class="pdesc">Story or feed post</div></div>
+      <div class="platform-card" onclick="this.classList.toggle('on')"><div class="pcheck"></div><div class="pname">Facebook</div><div class="pdesc">Profile feed post</div></div>
+    </div>
+    <label>Write your shame message</label>
+    <textarea id="ob-shame" placeholder="e.g. I made a Pact to launch my side project by June. I broke it. Posting this because I owe it to myself to do better." oninput="updateShamePreview()"></textarea>
+    <div class="shame-box" id="shamePreview"><span class="shame-ph">Your message appears here…</span></div>
+    <button class="btn btn-primary" onclick="obGo(3)">Next: Appoint witnesses <span class="arr">→</span></button>
+    <button class="back-link" onclick="obGo(1)">← Back</button>
+  </div>
+
+  <!-- OB3: Witnesses -->
+  <div class="ob-screen" id="ob3">
+    <div class="step-lbl">Step 3 of 4 — Witnesses</div>
+    <h1>Who witnesses<br><em>your pact?</em></h1>
+    <p class="sub">Pick 3 people who'll genuinely care if you fail.</p>
+    <div class="card" style="background:var(--surface);border-color:transparent;margin-bottom:16px">
+      <div style="font-family:'Syne',sans-serif;font-size:12px;font-weight:700;margin-bottom:8px">What witnesses do</div>
+      <div style="font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:5px;line-height:1.5">
+        <span>— Receive milestone updates by email + WhatsApp</span>
+        <span>— Approve or reject your milestone claims</span>
+        <span>— View your live progress on your public Pact link</span>
+        <span>— Get alerted instantly if you break a milestone</span>
+      </div>
+    </div>
+    <div class="wit-card">
+      <div class="wit-head"><div class="wit-dot">1</div>Witness 1</div>
+      <div class="wit-grid"><div><label>Name</label><input type="text" placeholder="Alex Johnson"/></div><div><label>Relationship</label><input type="text" placeholder="Best friend"/></div></div>
+      <label style="margin-top:10px">Email</label><input type="email" placeholder="alex@gmail.com"/>
+      <label style="margin-top:8px">WhatsApp</label><input type="text" placeholder="+1 415 555 0100"/>
+    </div>
+    <div class="wit-card">
+      <div class="wit-head"><div class="wit-dot">2</div>Witness 2</div>
+      <div class="wit-grid"><div><label>Name</label><input type="text" placeholder="Jordan Lee"/></div><div><label>Relationship</label><input type="text" placeholder="Partner"/></div></div>
+      <label style="margin-top:10px">Email</label><input type="email" placeholder="jordan@gmail.com"/>
+      <label style="margin-top:8px">WhatsApp</label><input type="text" placeholder="+44 7700 900123"/>
+    </div>
+    <div class="wit-card">
+      <div class="wit-head"><div class="wit-dot">3</div>Witness 3</div>
+      <div class="wit-grid"><div><label>Name</label><input type="text" placeholder="Sam Rivera"/></div><div><label>Relationship</label><input type="text" placeholder="Mentor"/></div></div>
+      <label style="margin-top:10px">Email</label><input type="email" placeholder="sam@work.com"/>
+      <label style="margin-top:8px">WhatsApp</label><input type="text" placeholder="+61 4 1234 5678"/>
+    </div>
+    <button class="btn btn-primary" onclick="obGo(4)">Review my pact <span class="arr">→</span></button>
+    <button class="back-link" onclick="obGo(2)">← Back</button>
+  </div>
+
+  <!-- OB4: Review -->
+  <div class="ob-screen" id="ob4">
+    <div class="step-lbl">Step 4 of 4 — Review</div>
+    <h1>Read your<br><em>pact.</em></h1>
+    <p class="sub">Every word. Once sealed, witnesses are notified and the clock starts.</p>
+    <div class="card">
+      <div class="card-title">The commitment</div>
+      <div class="rv-row"><span class="k">Goal</span><span class="v" id="rv-goal">—</span></div>
+      <div class="rv-row"><span class="k">Deadline</span><span class="v" id="rv-dl">—</span></div>
+      <div style="margin-top:8px"><div style="font-size:12px;color:var(--muted);margin-bottom:6px">Milestones</div><div class="pill-wrap" id="rv-ms"></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">If you break your pact</div>
+      <div class="rv-row"><span class="k">Shame post</span><span class="v" id="rv-platforms">—</span></div>
+      <div class="rv-row" style="border:none"><span class="k">Witness alert</span><span class="v">Email + WhatsApp, all 3</span></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Your witnesses</div>
+      <div class="rv-row"><span class="k">Witness 1</span><span class="v" id="rv-w1">—</span></div>
+      <div class="rv-row"><span class="k">Witness 2</span><span class="v" id="rv-w2">—</span></div>
+      <div class="rv-row" style="border:none"><span class="k">Witness 3</span><span class="v" id="rv-w3">—</span></div>
+    </div>
+    <button class="btn btn-danger" onclick="obGo(5)">Seal my Pact <span class="arr">→</span></button>
+    <button class="back-link" onclick="obGo(3)">← Edit something</button>
+  </div>
+
+  <!-- OB5: Sealed -->
+  <div class="ob-screen" id="ob5">
+    <div class="success-center">
+      <div class="tick-circle green-bg">✓</div>
+      <div class="step-lbl" style="text-align:center">Pact sealed</div>
+      <h1 style="text-align:center">Your pact is<br><em>live.</em></h1>
+      <p class="sub" style="text-align:center">Witnesses notified. Milestones set. No backing out.</p>
+    </div>
+    <div class="commit-card">
+      <div style="display:flex;align-items:center;gap:7px;margin-bottom:12px">
+        <div style="width:24px;height:24px;background:rgba(200,240,58,.15);border-radius:6px;display:flex;align-items:center;justify-content:center"><svg width="13" height="13" viewBox="0 0 18 18" fill="none"><path d="M3 9.5L7 13.5L15 5" stroke="#c8f03a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <span style="font-family:'Syne',sans-serif;font-size:12px;font-weight:800;color:var(--accent);letter-spacing:.06em">PACT</span>
+      </div>
+      <div class="cc-lbl">Your commitment</div>
+      <div class="cc-goal" id="fin-goal">Launch my side project and run 3x a week</div>
+      <div class="cc-row"><span>Deadline</span><span id="fin-dl">Jun 30, 2025</span></div>
+      <div class="cc-row"><span>Witnesses</span><span>3 people watching</span></div>
+      <div class="cc-row"><span>If broken</span><span>Public shame post</span></div>
+      <div style="margin-top:10px"><div style="font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.3);margin-bottom:6px">Milestones</div><div class="ms-pills-f" id="fin-ms"><span class="ms-pill-f">Complete wireframes</span><span class="ms-pill-f">Ship prototype</span><span class="ms-pill-f">Get 10 users</span></div></div>
+    </div>
+    <button class="btn btn-primary" onclick="showPage('pageDashboard')">Go to my dashboard <span class="arr">→</span></button>
+  </div>
+
+</div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE: DASHBOARD
+══════════════════════════════════════ -->
+<div class="page" id="pageDashboard">
+<div class="container">
+
+  <div class="step-lbl">Your pact</div>
+  <h1>Good morning,<br><em>Alex.</em></h1>
+  <p class="sub" style="margin-bottom:20px">Milestone 2 is due in 12 days. Your witnesses are watching.</p>
+
+  <!-- Hero stat card -->
+  <div class="dash-hero">
+    <div class="dh-label">Active pact</div>
+    <div class="dh-goal">Launch my side project and run 3x a week</div>
+    <div class="dh-stats">
+      <div class="dh-stat"><div class="dh-stat-val">12</div><div class="dh-stat-lbl">Days left</div></div>
+      <div class="dh-stat"><div class="dh-stat-val">47</div><div class="dh-stat-lbl">Day streak</div></div>
+      <div class="dh-stat"><div class="dh-stat-val">1/3</div><div class="dh-stat-lbl">Milestones</div></div>
+    </div>
+  </div>
+
+  <!-- Milestone tracker -->
+  <div class="card">
+    <div class="card-title">Milestones</div>
+    <div class="ms-tracker">
+      <div class="tl-item">
+        <div class="tl-left"><div class="tl-dot done">✓</div><div class="tl-line"></div></div>
+        <div class="tl-content"><div class="tl-title">Complete MVP wireframes</div><div class="tl-date">Due Feb 28 · Done Feb 25</div><span class="tl-status-pill tsp-done">All witnesses approved</span></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-left"><div class="tl-dot active">2</div><div class="tl-line"></div></div>
+        <div class="tl-content">
+          <div class="tl-title">Ship working prototype</div>
+          <div class="tl-date">Due Apr 30 · 12 days left</div>
+          <span class="tl-status-pill tsp-active">In progress</span>
+          <div style="margin-top:10px">
+            <button class="btn btn-primary" style="margin-top:0;padding:10px 16px;font-size:13px;width:auto" onclick="openClaimModal()">Claim this milestone →</button>
+          </div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-left"><div class="tl-dot pending">3</div><div class="tl-line"></div></div>
+        <div class="tl-content"><div class="tl-title">Get first 10 users</div><div class="tl-date">Due Jun 15</div><span class="tl-status-pill tsp-pending">Not yet due</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Witness status -->
+  <div class="card">
+    <div class="card-title">Witness status — milestone 1</div>
+    <div class="vote-card">
+      <div class="vote-left"><div class="vote-avatar">AJ</div><div><div class="vote-name">Alex Johnson</div><div class="vote-rel">Best friend</div></div></div>
+      <span class="vote-badge vb-approved">Approved</span>
+    </div>
+    <div class="vote-card">
+      <div class="vote-left"><div class="vote-avatar">JL</div><div><div class="vote-name">Jordan Lee</div><div class="vote-rel">Partner</div></div></div>
+      <span class="vote-badge vb-approved">Approved</span>
+    </div>
+    <div class="vote-card">
+      <div class="vote-left"><div class="vote-avatar">SR</div><div><div class="vote-name">Sam Rivera</div><div class="vote-rel">Mentor</div></div></div>
+      <span class="vote-badge vb-approved">Approved</span>
+    </div>
+  </div>
+
+  <!-- Share pact -->
+  <div class="share-strip">
+    <div><div class="ss-text">Share your public Pact</div><div class="ss-sub">Anyone with the link can follow your progress</div></div>
+    <button class="ss-btn" onclick="showPage('pagePublic')">View public page →</button>
+  </div>
+
+  <!-- Why statement -->
+  <div class="card" style="background:var(--surface);border-color:transparent">
+    <div class="card-title">Your why</div>
+    <div style="font-size:14px;line-height:1.7;color:var(--ink);font-style:italic">"I've been talking about this for 2 years. This time I'm putting it on the line because I owe it to myself to actually ship something."</div>
+  </div>
+
+</div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE: PUBLIC PROGRESS PAGE
+══════════════════════════════════════ -->
+<div class="page" id="pagePublic">
+
+  <div class="public-hero">
+    <div class="ph-eyebrow">Public Pact</div>
+    <div class="ph-name">Alex Johnson</div>
+    <div class="ph-goal">"Launch my side project and run 3x a week by June 30, 2025"</div>
+    <div class="ph-stats">
+      <div class="ph-stat"><div class="ph-stat-val">47</div><div class="ph-stat-lbl">Day streak</div></div>
+      <div class="ph-stat"><div class="ph-stat-val">1/3</div><div class="ph-stat-lbl">Milestones</div></div>
+      <div class="ph-stat"><div class="ph-stat-val">81</div><div class="ph-stat-lbl">Days left</div></div>
+      <div class="ph-stat"><div class="ph-stat-val">3</div><div class="ph-stat-lbl">Witnesses</div></div>
+    </div>
+  </div>
+
+  <div class="public-body">
+
+    <!-- Progress ring -->
+    <div class="card" style="text-align:center;padding:24px">
+      <div class="card-title">Overall progress</div>
+      <svg width="140" height="140" class="ring-svg" style="display:block;margin:0 auto">
+        <circle class="ring-bg" cx="70" cy="70" r="56"/>
+        <circle class="ring-fill" cx="70" cy="70" r="56" stroke-dasharray="351.86" stroke-dashoffset="246" id="ringCircle"/>
+        <text class="ring-label" x="70" y="66" transform="rotate(90,70,70)" style="font-family:'Syne',sans-serif;font-size:26px;font-weight:800;fill:var(--ink)">30%</text>
+        <text class="ring-sub" x="70" y="84" transform="rotate(90,70,70)" style="font-family:'DM Sans',sans-serif;font-size:12px;fill:var(--muted)">complete</text>
+      </svg>
+    </div>
+
+    <!-- Milestone timeline -->
+    <div class="card">
+      <div class="card-title">Milestones</div>
+      <div class="ms-tracker">
+        <div class="tl-item">
+          <div class="tl-left"><div class="tl-dot done">✓</div><div class="tl-line"></div></div>
+          <div class="tl-content"><div class="tl-title">Complete MVP wireframes</div><div class="tl-date">Completed Feb 25 · Approved by all</div><span class="tl-status-pill tsp-done">Done</span></div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-left"><div class="tl-dot active">2</div><div class="tl-line"></div></div>
+          <div class="tl-content"><div class="tl-title">Ship working prototype</div><div class="tl-date">Due Apr 30</div><span class="tl-status-pill tsp-active">In progress</span></div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-left"><div class="tl-dot pending">3</div></div>
+          <div class="tl-content"><div class="tl-title">Get first 10 users</div><div class="tl-date">Due Jun 15</div><span class="tl-status-pill tsp-pending">Upcoming</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Activity feed -->
+    <div class="card">
+      <div class="card-title">Activity</div>
+      <div class="activity-item">
+        <div class="act-icon" style="background:var(--green-bg)">✓</div>
+        <div><div class="act-text"><strong>Milestone 1 approved</strong> — all 3 witnesses confirmed "Complete MVP wireframes"</div><div class="act-time">Feb 25, 2025</div></div>
+      </div>
+      <div class="activity-item">
+        <div class="act-icon" style="background:var(--surface)">🏃</div>
+        <div><div class="act-text"><strong>47-day streak</strong> — Alex has been consistent since the pact was made</div><div class="act-time">Ongoing</div></div>
+      </div>
+      <div class="activity-item">
+        <div class="act-icon" style="background:var(--blue-bg)">📋</div>
+        <div><div class="act-text"><strong>Pact sealed</strong> — 3 witnesses appointed, clock started</div><div class="act-time">Jan 15, 2025</div></div>
+      </div>
+    </div>
+
+    <!-- Witnesses -->
+    <div class="card">
+      <div class="card-title">Witnesses</div>
+      <div class="vote-card">
+        <div class="vote-left"><div class="vote-avatar">AJ</div><div><div class="vote-name">Alex Johnson</div><div class="vote-rel">Best friend</div></div></div>
+        <span class="vote-badge vb-approved">Active witness</span>
+      </div>
+      <div class="vote-card">
+        <div class="vote-left"><div class="vote-avatar">JL</div><div><div class="vote-name">Jordan Lee</div><div class="vote-rel">Partner</div></div></div>
+        <span class="vote-badge vb-approved">Active witness</span>
+      </div>
+      <div class="vote-card">
+        <div class="vote-left"><div class="vote-avatar">SR</div><div><div class="vote-name">Sam Rivera</div><div class="vote-rel">Mentor</div></div></div>
+        <span class="vote-badge vb-approved">Active witness</span>
+      </div>
+    </div>
+
+    <!-- Stakes -->
+    <div class="card" style="background:var(--surface);border-color:transparent">
+      <div class="card-title">Stakes if Alex breaks this pact</div>
+      <div style="font-size:13px;line-height:1.7;color:var(--muted)">"I made a Pact to launch my side project by June. If I break it, this message goes public on X and LinkedIn — because I owe it to myself to do better."</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE: WITNESS PORTAL
+══════════════════════════════════════ -->
+<div class="page" id="pageWitness">
+<div class="container">
+
+  <div id="witnessMain">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px">
+      <div style="font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">Witness portal</div>
+      <div style="font-size:11px;background:var(--surface);padding:4px 10px;border-radius:20px;color:var(--muted)">pact.so/alex/w2</div>
+    </div>
+
+    <!-- Intro -->
+    <div class="commit-card" style="margin-bottom:16px">
+      <div class="cc-lbl">You've been appointed</div>
+      <div class="cc-goal" style="font-size:16px">Alex Johnson has made a Pact</div>
+      <div class="cc-row"><span>Your role</span><span>Witness #2 of 3</span></div>
+      <div class="cc-row"><span>Milestone under review</span><span>2 of 3</span></div>
+      <div class="cc-row"><span>Other witnesses</span><span>1 approved, 1 pending</span></div>
+    </div>
+
+    <!-- Pact details -->
+    <div class="card">
+      <div class="card-title">The pact</div>
+      <div style="font-family:'Syne',sans-serif;font-size:15px;font-weight:800;margin-bottom:5px">Launch my side project and run 3x a week</div>
+      <div style="font-size:13px;color:var(--muted);font-style:italic;line-height:1.6;margin-bottom:12px;padding-bottom:12px;border-bottom:.5px solid var(--border)">"I've been talking about this for 2 years. This time I'm putting it on the line."</div>
+      <div class="rv-row"><span class="k">Sealed on</span><span class="v">Jan 15, 2025</span></div>
+      <div class="rv-row"><span class="k">Deadline</span><span class="v">Jun 30, 2025</span></div>
+      <div class="rv-row" style="border:none"><span class="k">Stakes if broken</span><span class="v">Public post on X + LinkedIn</span></div>
+    </div>
+
+    <!-- Timeline -->
+    <div class="card">
+      <div class="card-title">All milestones</div>
+      <div class="ms-tracker">
+        <div class="tl-item">
+          <div class="tl-left"><div class="tl-dot done">✓</div><div class="tl-line"></div></div>
+          <div class="tl-content"><div class="tl-title">Complete MVP wireframes</div><div class="tl-date">Due Feb 28 · Completed Feb 25</div><span class="tl-status-pill tsp-done">Approved by all</span></div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-left"><div class="tl-dot active">2</div><div class="tl-line"></div></div>
+          <div class="tl-content"><div class="tl-title">Ship working prototype</div><div class="tl-date">Due Apr 30</div><span class="tl-status-pill tsp-active">Awaiting your verdict</span></div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-left"><div class="tl-dot pending">3</div></div>
+          <div class="tl-content"><div class="tl-title">Get first 10 users</div><div class="tl-date">Due Jun 15</div><span class="tl-status-pill tsp-pending">Not yet due</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Claim -->
+    <div class="card" style="background:var(--surface);border-color:transparent">
+      <div class="card-title">Alex's claim</div>
+      <div style="font-family:'Syne',sans-serif;font-size:15px;font-weight:800;margin-bottom:3px">Ship working prototype</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:12px">Claimed Apr 28, 2025</div>
+      <div style="font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:5px">Their note</div>
+      <div style="font-size:13px;line-height:1.6;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:10px">"I've shipped the prototype at getpact.so — it handles onboarding end to end. Ran 14 times this month, 3-4x a week as promised. Screenshots and Strava data attached."</div>
+      <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-bottom:8px;font-size:13px">
+        <div style="width:30px;height:30px;background:var(--surface);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0">🔗</div>
+        <div><div style="font-weight:500">getpact.so/demo</div><div style="font-size:11px;color:var(--muted)">Live prototype link</div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card);border:1px solid var(--border);border-radius:8px;font-size:13px">
+        <div style="width:30px;height:30px;background:var(--surface);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0">📊</div>
+        <div><div style="font-weight:500">strava_april.pdf</div><div style="font-size:11px;color:var(--muted)">Activity proof · 420 KB</div></div>
+      </div>
+    </div>
+
+    <!-- Other votes -->
+    <div class="card">
+      <div class="card-title">Witness votes</div>
+      <div class="vote-card">
+        <div class="vote-left"><div class="vote-avatar">AJ</div><div><div class="vote-name">Alex Johnson</div><div class="vote-rel">Best friend</div></div></div>
+        <span class="vote-badge vb-approved">Approved</span>
+      </div>
+      <div class="vote-card">
+        <div class="vote-left"><div class="vote-avatar" style="background:var(--blue-bg);color:var(--blue)">You</div><div><div class="vote-name" style="font-weight:600">You</div><div class="vote-rel">Jordan Lee</div></div></div>
+        <span class="vote-badge" style="background:var(--blue-bg);color:var(--blue)">Your vote needed</span>
+      </div>
+      <div class="vote-card">
+        <div class="vote-left"><div class="vote-avatar">SR</div><div><div class="vote-name">Sam Rivera</div><div class="vote-rel">Mentor</div></div></div>
+        <span class="vote-badge vb-pending">Pending</span>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px">
+      <button class="btn btn-success" style="margin-top:0" onclick="witnessApprove()">
+        <svg width="14" height="14" viewBox="0 0 18 18" fill="none"><path d="M3 9.5L7 13.5L15 5" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Approve
+      </button>
+      <button class="btn" style="margin-top:0;background:var(--card);border:1.5px solid var(--red);color:var(--red)" onclick="openRejectModal()">
+        <svg width="12" height="12" viewBox="0 0 14 14" fill="none"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        Reject
+      </button>
+    </div>
+    <p style="font-size:12px;color:var(--muted);text-align:center;margin-top:10px;line-height:1.5">If rejected, Alex is notified and their shame post is queued.</p>
+  </div>
+
+  <!-- Approved state -->
+  <div id="witnessApproved" style="display:none">
+    <div class="success-center">
+      <div class="tick-circle approved">✓</div>
+      <div class="step-lbl" style="text-align:center">Milestone approved</div>
+      <h1 style="text-align:center">You approved<br><em class="g">the claim.</em></h1>
+      <p class="sub" style="text-align:center">Alex has been notified. One more witness needs to vote.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">Vote tally</div>
+      <div class="vote-card"><div class="vote-left"><div class="vote-avatar">AJ</div><span style="font-size:13px;font-weight:500">Alex Johnson</span></div><span class="vote-badge vb-approved">Approved</span></div>
+      <div class="vote-card"><div class="vote-left"><div class="vote-avatar" style="background:var(--blue-bg);color:var(--blue)">You</div><span style="font-size:13px;font-weight:500">You</span></div><span class="vote-badge vb-approved">Approved</span></div>
+      <div class="vote-card"><div class="vote-left"><div class="vote-avatar">SR</div><span style="font-size:13px;font-weight:500">Sam Rivera</span></div><span class="vote-badge vb-pending">Pending</span></div>
+    </div>
+    <button class="btn btn-primary" onclick="showPage('pagePublic')">View Alex's public Pact <span class="arr">→</span></button>
+  </div>
+
+  <!-- Rejected state -->
+  <div id="witnessRejected" style="display:none">
+    <div class="success-center">
+      <div class="tick-circle rejected">✕</div>
+      <div class="step-lbl" style="text-align:center">Claim rejected</div>
+      <h1 style="text-align:center">You rejected<br><em>the claim.</em></h1>
+      <p class="sub" style="text-align:center">Alex has been notified with your reason. Their shame post is now queued.</p>
+    </div>
+    <div class="card" style="background:var(--red-bg);border-color:var(--red)">
+      <div class="card-title">What happens next</div>
+      <div class="rv-row"><span class="k">Alex notified</span><span class="v" style="color:var(--red)">Yes — with your reason</span></div>
+      <div class="rv-row"><span class="k">Shame post</span><span class="v" style="color:var(--red)">Queued for X + LinkedIn</span></div>
+      <div class="rv-row" style="border:none"><span class="k">Can Alex resubmit?</span><span class="v">Yes, within 48 hours</span></div>
+    </div>
+    <button class="btn btn-primary" onclick="showPage('pagePublic')">View Alex's Pact <span class="arr">→</span></button>
+  </div>
+
+</div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE: EMAILS
+══════════════════════════════════════ -->
+<div class="page" id="pageEmail">
+<div class="container" style="max-width:620px">
+
+  <div class="step-lbl">Email templates</div>
+  <h1>Notifications<br><em>that land.</em></h1>
+  <p class="sub">Every email Pact sends — to witnesses and to the pact owner.</p>
+
+  <div class="email-tabs">
+    <button class="et active" onclick="showEmail('emailWitnessInvite',this)">Witness invite</button>
+    <button class="et" onclick="showEmail('emailMilestoneReview',this)">Milestone review</button>
+    <button class="et" onclick="showEmail('emailMilestoneApproved',this)">Milestone approved</button>
+    <button class="et" onclick="showEmail('emailBroken',this)">Pact broken</button>
+  </div>
+
+  <!-- EMAIL: Witness invite -->
+  <div id="emailWitnessInvite" class="email-shell" style="padding:0;max-width:100%">
+    <div class="email-chrome">
+      <div class="email-topbar">
+        <div class="email-field"><span>From</span><span>Pact &lt;hello@getpact.so&gt;</span></div>
+        <div class="email-field"><span>To</span><span>jordan@gmail.com</span></div>
+        <div class="email-field"><span>Sub</span><span>Alex Johnson has appointed you as a witness</span></div>
+      </div>
+      <div class="email-body">
+        <div class="eb-header">
+          <div class="eb-logo"><div class="eb-logo-mark"><svg width="14" height="14" viewBox="0 0 18 18" fill="none"><path d="M3 9.5L7 13.5L15 5" stroke="#c8f03a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="eb-logo-name">Pact</span></div>
+          <div class="eb-subject">You've been appointed<br>as a witness.</div>
+          <div class="eb-sub">Alex trusts you to hold them accountable.</div>
+        </div>
+        <div class="eb-content">
+          <p style="font-size:14px;line-height:1.7;margin-bottom:16px">Hi Jordan,<br><br>Alex Johnson has made a Pact and appointed you as one of their 3 witnesses. This means you'll receive milestone updates, review their progress, and approve or reject their claims.</p>
+          <div class="eb-section">
+            <div class="eb-section-title">Their pact</div>
+            <div class="eb-row"><span class="k">Goal</span><span class="v">Launch side project + run 3x a week</span></div>
+            <div class="eb-row"><span class="k">Deadline</span><span class="v">Jun 30, 2025</span></div>
+            <div class="eb-row" style="border:none"><span class="k">Stakes if broken</span><span class="v">Public post on X + LinkedIn</span></div>
+          </div>
+          <div class="eb-section">
+            <div class="eb-section-title">Their milestones</div>
+            <div class="eb-row"><span class="k">Milestone 1</span><span class="v">Complete wireframes · Feb 28</span></div>
+            <div class="eb-row"><span class="k">Milestone 2</span><span class="v">Ship prototype · Apr 30</span></div>
+            <div class="eb-row" style="border:none"><span class="k">Milestone 3</span><span class="v">Get 10 users · Jun 15</span></div>
+          </div>
+          <a class="eb-cta">View Alex's Pact →</a>
+          <p style="font-size:12px;color:var(--muted);line-height:1.6">You don't need to do anything right now. You'll receive an email when Alex claims a milestone and needs your approval.</p>
+        </div>
+        <div class="eb-footer">You were appointed as a witness by Alex Johnson. <br>Pact · Make it. Keep it. · getpact.so</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EMAIL: Milestone review -->
+  <div id="emailMilestoneReview" class="email-shell" style="display:none;padding:0;max-width:100%">
+    <div class="email-chrome">
+      <div class="email-topbar">
+        <div class="email-field"><span>From</span><span>Pact &lt;hello@getpact.so&gt;</span></div>
+        <div class="email-field"><span>To</span><span>jordan@gmail.com</span></div>
+        <div class="email-field"><span>Sub</span><span>Alex is claiming Milestone 2 — your vote is needed</span></div>
+      </div>
+      <div class="email-body">
+        <div class="eb-header">
+          <div class="eb-logo"><div class="eb-logo-mark"><svg width="14" height="14" viewBox="0 0 18 18" fill="none"><path d="M3 9.5L7 13.5L15 5" stroke="#c8f03a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="eb-logo-name">Pact</span></div>
+          <div class="eb-subject">Alex needs your<br>approval.</div>
+          <div class="eb-sub">Milestone 2 of 3 is being claimed.</div>
+        </div>
+        <div class="eb-content">
+          <p style="font-size:14px;line-height:1.7;margin-bottom:16px">Hi Jordan,<br><br>Alex Johnson has claimed Milestone 2 of their Pact and needs your vote. All 3 witnesses must approve before it's officially sealed.</p>
+          <div class="eb-section">
+            <div class="eb-section-title">Milestone being claimed</div>
+            <div class="eb-row"><span class="k">Milestone</span><span class="v">Ship working prototype</span></div>
+            <div class="eb-row" style="border:none"><span class="k">Due date</span><span class="v">Apr 30, 2025</span></div>
+          </div>
+          <div class="eb-section">
+            <div class="eb-section-title">Alex's note</div>
+            <div class="eb-note">"I've shipped the prototype at getpact.so — it handles onboarding end to end. Ran 14 times this month, 3-4x a week as promised."</div>
+          </div>
+          <div class="eb-section">
+            <div class="eb-section-title">Current votes</div>
+            <div class="eb-row"><span class="k">Alex Johnson</span><span class="v" style="color:var(--green)">Approved</span></div>
+            <div class="eb-row"><span class="k">Jordan Lee (you)</span><span class="v" style="color:var(--blue)">Awaiting your vote</span></div>
+            <div class="eb-row" style="border:none"><span class="k">Sam Rivera</span><span class="v">Pending</span></div>
+          </div>
+          <a class="eb-cta success">Review and vote →</a>
+          <p style="font-size:12px;color:var(--muted);line-height:1.6">If no one votes within 72 hours, the milestone is automatically rejected and Alex's shame post goes live.</p>
+        </div>
+        <div class="eb-footer">You are a witness on Alex Johnson's Pact.<br>Pact · Make it. Keep it. · getpact.so</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EMAIL: Milestone approved -->
+  <div id="emailMilestoneApproved" class="email-shell" style="display:none;padding:0;max-width:100%">
+    <div class="email-chrome">
+      <div class="email-topbar">
+        <div class="email-field"><span>From</span><span>Pact &lt;hello@getpact.so&gt;</span></div>
+        <div class="email-field"><span>To</span><span>alex@gmail.com</span></div>
+        <div class="email-field"><span>Sub</span><span>Milestone 2 approved — all witnesses confirmed ✓</span></div>
+      </div>
+      <div class="email-body">
+        <div class="eb-header" style="background:var(--green)">
+          <div class="eb-logo"><div class="eb-logo-mark"><svg width="14" height="14" viewBox="0 0 18 18" fill="none"><path d="M3 9.5L7 13.5L15 5" stroke="#c8f03a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="eb-logo-name">Pact</span></div>
+          <div class="eb-subject">Milestone 2<br>approved. Keep going.</div>
+          <div class="eb-sub">All 3 witnesses confirmed your claim.</div>
+        </div>
+        <div class="eb-content">
+          <p style="font-size:14px;line-height:1.7;margin-bottom:16px">Hi Alex,<br><br>All 3 witnesses have approved your claim for Milestone 2. You're 2/3 of the way through your Pact. Don't stop now.</p>
+          <div class="eb-section">
+            <div class="eb-section-title">What was approved</div>
+            <div class="eb-row"><span class="k">Milestone</span><span class="v">Ship working prototype</span></div>
+            <div class="eb-row" style="border:none"><span class="k">Approved by</span><span class="v">All 3 witnesses</span></div>
+          </div>
+          <div class="eb-section">
+            <div class="eb-section-title">What's next</div>
+            <div class="eb-row"><span class="k">Milestone 3</span><span class="v">Get first 10 users</span></div>
+            <div class="eb-row" style="border:none"><span class="k">Due</span><span class="v">Jun 15, 2025 · 46 days left</span></div>
+          </div>
+          <a class="eb-cta">Go to your dashboard →</a>
+        </div>
+        <div class="eb-footer">This is your Pact confirmation. Keep pushing.<br>Pact · Make it. Keep it. · getpact.so</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EMAIL: Pact broken -->
+  <div id="emailBroken" class="email-shell" style="display:none;padding:0;max-width:100%">
+    <div class="email-chrome">
+      <div class="email-topbar">
+        <div class="email-field"><span>From</span><span>Pact &lt;hello@getpact.so&gt;</span></div>
+        <div class="email-field"><span>To</span><span>alex@gmail.com</span></div>
+        <div class="email-field"><span>Sub</span><span>You broke your Pact — shame post is going live</span></div>
+      </div>
+      <div class="email-body">
+        <div class="eb-header" style="background:var(--red)">
+          <div class="eb-logo"><div class="eb-logo-mark"><svg width="14" height="14" viewBox="0 0 18 18" fill="none"><path d="M3 9.5L7 13.5L15 5" stroke="#c8f03a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="eb-logo-name">Pact</span></div>
+          <div class="eb-subject">Your pact<br>was broken.</div>
+          <div class="eb-sub">Milestone 2 was not achieved by Apr 30.</div>
+        </div>
+        <div class="eb-content">
+          <p style="font-size:14px;line-height:1.7;margin-bottom:16px">Hi Alex,<br><br>Milestone 2 of your Pact passed without being claimed. Per your agreement, your shame message is going live on X and LinkedIn in the next 30 minutes.</p>
+          <div class="eb-section">
+            <div class="eb-section-title">What's happening</div>
+            <div class="eb-row"><span class="k">Broken milestone</span><span class="v" style="color:var(--red)">Ship working prototype</span></div>
+            <div class="eb-row"><span class="k">Shame post</span><span class="v" style="color:var(--red)">Going live in 30 min</span></div>
+            <div class="eb-row" style="border:none"><span class="k">All witnesses</span><span class="v" style="color:var(--red)">Being alerted now</span></div>
+          </div>
+          <div class="eb-section">
+            <div class="eb-section-title">Your shame message (going public)</div>
+            <div class="eb-note" style="border-left-color:var(--red)">"I made a Pact to launch my side project by June. I broke it. Posting this because I owe it to myself to do better."</div>
+          </div>
+          <a class="eb-cta danger">View your Pact →</a>
+          <p style="font-size:12px;color:var(--muted);line-height:1.6">You can still make a new Pact. The only way forward is forward.</p>
+        </div>
+        <div class="eb-footer">You made this agreement when you sealed your Pact.<br>Pact · Make it. Keep it. · getpact.so</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ══════════════════════════════════════
+     MODALS
+══════════════════════════════════════ -->
+
+<!-- Claim milestone modal -->
+<div class="modal-overlay" id="claimModal">
+  <div class="modal-box">
+    <h2>Claim milestone 2</h2>
+    <p class="modal-sub">Tell your witnesses what you achieved and attach any proof. They'll vote to approve or reject.</p>
+    <label>Your note to witnesses</label>
+    <textarea placeholder="Describe what you accomplished. Be specific — your witnesses will judge this."></textarea>
+    <label style="margin-top:12px">Proof link (optional)</label>
+    <input type="text" placeholder="https://yourproject.com or a Google Drive link"/>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeClaimModal()">Cancel</button>
+      <button class="modal-confirm" onclick="closeClaimModal()">Send to witnesses</button>
+    </div>
+  </div>
+</div>
+
+<!-- Reject reason modal -->
+<div class="modal-overlay" id="rejectModal">
+  <div class="modal-box">
+    <h2>Reject this claim?</h2>
+    <p class="modal-sub">Tell Alex why you're not satisfied. Be honest — this is what accountability looks like.</p>
+    <label>Your reason (sent directly to Alex)</label>
+    <textarea id="rejectReason" placeholder="e.g. The prototype link doesn't load. I'd need to see a working demo before approving."></textarea>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeRejectModal()">Cancel</button>
+      <button class="modal-confirm danger" onclick="witnessReject()">Send rejection</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── PAGE NAVIGATION ── */
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  const map={pageAuth:0,pageOnboarding:1,pageDashboard:2,pagePublic:3,pageWitness:4,pageEmail:5};
+  document.querySelectorAll('.nav-tab')[map[id]]?.classList.add('active');
+  window.scrollTo(0,0);
+}
+
+/* ── AUTH ── */
+function switchAuth(mode){
+  const isSignup = mode==='signup';
+  document.getElementById('authSignup').classList.toggle('active', isSignup);
+  document.getElementById('authSignin').classList.toggle('active', !isSignup);
+  document.getElementById('tabSignup').classList.toggle('active', isSignup);
+  document.getElementById('tabSignin').classList.toggle('active', !isSignup);
+  document.getElementById('authHeading').textContent = isSignup ? 'Create your account' : 'Welcome back';
+  document.getElementById('authSub').textContent = isSignup ? 'Start your first pact in under 5 minutes.' : 'Sign in to view your active pacts.';
+  document.getElementById('authFooterText').innerHTML = isSignup
+    ? 'Already have an account? <a onclick="switchAuth(\'signin\')">Sign in</a>'
+    : 'No account yet? <a onclick="switchAuth(\'signup\')">Sign up free</a>';
+}
+function checkStrength(val){
+  const bar=document.getElementById('strengthBar');
+  const lbl=document.getElementById('strengthLabel');
+  if(!val){bar.className='strength-bar';lbl.textContent='';return;}
+  if(val.length<6){bar.className='strength-bar weak';lbl.textContent='Too short';}
+  else if(val.length<10||!/[0-9!@#$]/.test(val)){bar.className='strength-bar medium';lbl.textContent='Could be stronger';}
+  else{bar.className='strength-bar strong';lbl.textContent='Strong password';}
+}
+function handleSignup(){
+  showPage('pageOnboarding');
+}
+
+/* ── ONBOARDING ── */
+let obCur=0, obMsCount=3;
+function obGo(n){
+  if(n===4) fillReview();
+  if(n===5) fillFinal();
+  document.getElementById('ob'+obCur).classList.remove('active');
+  document.getElementById('ob'+n).classList.add('active');
+  obCur=n;
+  for(let i=0;i<5;i++){
+    const s=document.getElementById('oseg'+i);
+    s.classList.remove('done','active');
+    if(i<n)s.classList.add('done');
+    else if(i===n)s.classList.add('active');
+  }
+  window.scrollTo(0,0);
+}
+function addObMs(){
+  obMsCount++;
+  const l=document.getElementById('obMsList');
+  const r=document.createElement('div');
+  r.className='ms-row';
+  r.innerHTML=`<div class="ms-num">${obMsCount}</div><div class="ms-inputs"><input type="text" placeholder="Milestone ${obMsCount}" class="ob-ms-text"/><input type="date" class="ob-ms-date"/></div>`;
+  l.appendChild(r);
+}
+function updateShamePreview(){
+  const m=document.getElementById('ob-shame').value.trim();
+  const p=document.getElementById('shamePreview');
+  p.innerHTML=m||'<span class="shame-ph">Your message appears here…</span>';
+}
+function getActivePlatforms(){
+  const on=[...document.querySelectorAll('.platform-card.on')].map(c=>c.querySelector('.pname').textContent);
+  return on.length?on.join(', '):'None selected';
+}
+function fillReview(){
+  document.getElementById('rv-goal').textContent=document.getElementById('ob-goal').value||'—';
+  const dl=document.getElementById('ob-deadline').value;
+  document.getElementById('rv-dl').textContent=dl?new Date(dl).toLocaleDateString('en-US',{day:'numeric',month:'long',year:'numeric'}):'—';
+  const msC=document.getElementById('rv-ms');
+  msC.innerHTML='';
+  document.querySelectorAll('.ob-ms-text').forEach((t,i)=>{
+    if(t.value){
+      const d=document.querySelectorAll('.ob-ms-date')[i]?.value;
+      const p=document.createElement('div');p.className='pill';
+      p.innerHTML=`<div class="pill-dot"></div>${t.value}${d?' · '+new Date(d).toLocaleDateString('en-US',{day:'numeric',month:'short'}):''}`;
+      msC.appendChild(p);
+    }
+  });
+  document.getElementById('rv-platforms').textContent=getActivePlatforms();
+  const wits=document.querySelectorAll('.wit-card');
+  ['rv-w1','rv-w2','rv-w3'].forEach((id,i)=>{
+    document.getElementById(id).textContent=wits[i]?.querySelectorAll('input')[0]?.value||'—';
+  });
+}
+function fillFinal(){
+  const g=document.getElementById('ob-goal').value;
+  const dl=document.getElementById('ob-deadline').value;
+  if(g)document.getElementById('fin-goal').textContent=g;
+  if(dl)document.getElementById('fin-dl').textContent=new Date(dl).toLocaleDateString('en-US',{day:'numeric',month:'long',year:'numeric'});
+  const fc=document.getElementById('fin-ms');fc.innerHTML='';
+  document.querySelectorAll('.ob-ms-text').forEach(t=>{
+    if(t.value){const p=document.createElement('span');p.className='ms-pill-f';p.textContent=t.value;fc.appendChild(p);}
+  });
+}
+
+/* ── MODALS ── */
+function openClaimModal(){document.getElementById('claimModal').classList.add('open')}
+function closeClaimModal(){document.getElementById('claimModal').classList.remove('open')}
+function openRejectModal(){document.getElementById('rejectModal').classList.add('open')}
+function closeRejectModal(){document.getElementById('rejectModal').classList.remove('open')}
+document.querySelectorAll('.modal-overlay').forEach(m=>{
+  m.addEventListener('click',e=>{if(e.target===m){m.classList.remove('open')}});
+});
+
+/* ── WITNESS PORTAL ── */
+function witnessApprove(){
+  document.getElementById('witnessMain').style.display='none';
+  document.getElementById('witnessApproved').style.display='block';
+  window.scrollTo(0,0);
+}
+function witnessReject(){
+  closeRejectModal();
+  document.getElementById('witnessMain').style.display='none';
+  document.getElementById('witnessRejected').style.display='block';
+  window.scrollTo(0,0);
+}
+
+/* ── EMAIL TABS ── */
+function showEmail(id, btn){
+  document.querySelectorAll('.email-shell').forEach(e=>e.style.display='none');
+  document.getElementById(id).style.display='block';
+  document.querySelectorAll('.et').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>
